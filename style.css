@@ -6,6 +6,15 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Links: plain underline, no hover change */
+a,
+a:visited,
+a:hover,
+a:active {
+  color: inherit;
+  text-decoration: underline;
+}
+
 body {
   background-color: #f4ead8;
   background-image: url('images/Background.webp');
@@ -369,7 +378,7 @@ body {
   align-items: center;
   gap: 1rem;
   width: 75%;
-  padding: 0 0.75rem;
+  padding: 0 2rem;
   box-sizing: border-box;
 }
 
@@ -385,7 +394,7 @@ body {
 
 .menu-section-title {
   font-family: 'Akzidenz Grotesk', 'AkzidenzGrotesk', Arial, sans-serif;
-  font-size: 20pt;
+  font-size: 16pt;
   font-weight: normal;
   color: #1a1a1a;
   letter-spacing: -0.06em;
@@ -401,11 +410,11 @@ body {
 
 #sax-img {
   position: absolute;
-  height: 80px;
+  height: 100px;
   width: auto;
   display: none;
-  top: 0;
-  right: -55px;
+  top: 20px;
+  right: -29px;
   z-index: 0;
 }
 
@@ -414,6 +423,7 @@ body {
   z-index: 1;
   font-family: 'Times New Roman', Times, serif;
   font-size: 10pt;
+  line-height: 1.3;
   letter-spacing: -0.01em;
   color: #1a1a1a;
   margin: 0;
@@ -423,6 +433,7 @@ body {
 #about-text {
   font-family: 'Times New Roman', Times, serif;
   font-size: 10pt;
+  line-height: 1.3;
   letter-spacing: -0.01em;
   color: #1a1a1a;
   margin: 0;
@@ -471,48 +482,6 @@ body {
   text-align: center;
 }
 
-#menu-about-buttons {
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.menu-about-btn {
-  position: relative;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.15s ease;
-}
-
-.menu-about-btn:hover { transform: scale(1.1); }
-
-.menu-about-btn img {
-  display: block;
-  width: 120px;
-  height: auto;
-}
-
-.menu-about-label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 10pt;
-  letter-spacing: -0.01em;
-  color: #1a1a1a;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.menu-about-btn:hover .menu-about-label { opacity: 1; }
-
 /* ── Small screen overlay ────────────────────────────────────── */
 #small-screen-overlay {
   position: fixed;
@@ -525,7 +494,6 @@ body {
 }
 
 #stage.blurred,
-#btn-die.blurred,
 #splash-overlay.blurred {
   filter: blur(8px);
 }
@@ -666,8 +634,6 @@ body {
   gap: 0.4rem;
   font-family: monospace;
   font-size: 13px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 #spread-width {

@@ -220,7 +220,7 @@ const story = {
       bubbles: [
         {
           text: "There is an art store that just opened up a few blocks from your home. You enter the quiet, large space filled to the gills with art supplies. Every medium you can think of has been considered. The clerk welcomes you with a smile, then leaves you to browse.",
-          left: '28.4%', top: '50.7%', width: '13.9%', height: '28.5%', rotation: '-2deg'
+          left: '28.7%', top: '49.2%', width: '14.3%', height: '25.7%', rotation: '-2deg'
         },
         {
           text: "You've been working on a comic in your spare time, so you're thinking about your sad felt pens from college. Might be time for an upgrade. You ask the clerk for recommendations, and he directs you to best-sellers section on pens. You snag a few new pens, thank the clerk, and you're on your way.",
@@ -277,7 +277,7 @@ const story = {
       ],
       wdyd: { src: 'images/Spread_15-wdyd.png', left: '0%', top: '0%', width: '100%', transformOrigin: '75.6% 36.5%' },
       choices: [
-        { label: 'Start working on your comic!!',                                             next: 'spread_18', src: 'images/Spread_15-optionbubble1a.png', left: '69.0%', top: '40.9%', width: '19.9%', height: '20.6%', rotation: '-1deg' },
+        { label: 'Start working on your comic!!',                                             next: 'spread_18', src: 'images/Spread_15-optionbubble1a.png', left: '68.1%', top: '38.9%', width: '21.0%', height: '21.7%', rotation: '-1deg' },
         { label: "You're burned out from rushing thru work, you just need a min to zone out", next: 'spread_19', src: 'images/Spread_15-optionbubble2a.png', left: '75.4%', top: '64.2%', width: '18.2%', height: '21.5%', rotation: '1deg'  },
       ]
     },
@@ -406,7 +406,7 @@ const story = {
       wdyd: { src: 'images/Spread_21-wdyd.png', left: '0%', top: '0%', width: '100%', transformOrigin: '61.4% 44.3%' },
       choices: [
         { label: 'Work on your comic', next: 'spread_18', src: 'images/Spread_21-optionbubble1a.png', left: '61.5%', top: '53.5%', width: '18.3%', height: '19.3%', rotation: '-1deg' },
-        { label: 'Read the new issue',  next: 'spread_23',                                              left: '54.7%', top: '72.4%', width: '19.5%', height: '19.0%', rotation: '1deg'  },
+        { label: 'Read the new issue',  next: 'spread_23', src: 'images/Spread_21-optionbubble2a.png', left: '54.7%', top: '72.4%', width: '19.5%', height: '19.0%', rotation: '1deg'  },
       ]
     },
 

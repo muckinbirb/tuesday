@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Page not found</title>
+  <link rel="icon" href="/images/favicon/favicon.ico" sizes="any">
+  <style>
+    @font-face {
+      font-family: 'Akzidenz Grotesk';
+      src: url('/fonts/Berthold Akzidenz Grotesk BE Bold Extended.otf') format('opentype');
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #f4ead8;
+      background-image: url('/images/Background.webp');
+      background-size: cover;
+      background-attachment: fixed;
+      background-blend-mode: multiply;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a1a;
+      text-align: center;
+      padding: 1rem;
+    }
+    h1 {
+      font-family: 'Akzidenz Grotesk', Arial, sans-serif;
+      font-size: 32pt;
+      font-weight: normal;
+      letter-spacing: -0.06em;
+      margin-bottom: 0.5em;
+      animation: wiggle 1s steps(1) infinite;
+    }
+    p {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    a, a:visited, a:hover, a:active { color: inherit; text-decoration: underline; }
+    @keyframes wiggle {
+      0%   { transform: rotate(-1deg); }
+      50%  { transform: rotate(1deg); }
+      100% { transform: rotate(-1deg); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>oops, nothing here :-(</h1>
+    <p>this page doesn&rsquo;t exist yet. <a href="/">back to a tuesday</a></p>
+  </main>
+</body>
+</html>

@@ -111,6 +111,13 @@ addBubbleHover(btnContinue,                          'images/Splash_ContBubble-a
 
 const bgMusic = document.getElementById('bg-music');
 
+// play() returns a promise that rejects if the file is missing or autoplay is
+// blocked; swallow that so it doesn't surface as an uncaught error.
+function playMusic() {
+  const p = bgMusic.play();
+  if (p && p.catch) p.catch(() => {});
+}
+
 let musicOn = true;
 let sfxOn   = true;
 
@@ -153,12 +160,14 @@ addHoverAnim(btnRestart, 'images/Menu-Restart1.png', 'images/Menu-Restart2.png')
 btnMusic.addEventListener('click', () => {
   musicOn = !musicOn;
   btnMusic.querySelector('img').src = musicOn ? 'images/Menu-Music-On1.png' : 'images/Menu-Music-Off1.png';
-  if (musicOn) bgMusic.play(); else bgMusic.pause();
+  btnMusic.setAttribute('aria-pressed', String(musicOn));
+  if (musicOn) playMusic(); else bgMusic.pause();
 });
 
 btnSfx.addEventListener('click', () => {
   sfxOn = !sfxOn;
   btnSfx.querySelector('img').src = sfxOn ? 'images/Menu-SFX-On1.png' : 'images/Menu-SFX-Off1.png';
+  btnSfx.setAttribute('aria-pressed', String(sfxOn));
 });
 
 btnRestart.addEventListener('click', () => {
@@ -222,6 +231,10 @@ menuOverlay.addEventListener('click', e => {
   if (e.target === menuOverlay) closeMenu();
 });
 
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menuOverlay.classList.contains('visible')) closeMenu();
+});
+
 new ResizeObserver(() => {
   const w = spread.clientWidth;
   document.documentElement.style.setProperty('--font-scale', (w / 1000).toFixed(4));
@@ -261,9 +274,9 @@ spread.addEventListener('mouseleave', () => {
 
 function setCoords(on) {
   coordsOn = on;
-  const ui = document.getElementById('coord-ui');
-  ui.style.opacity = on ? '1' : '0';
-  ui.style.pointerEvents = on ? 'auto' : 'none';
+  spreadIdDisplay.style.opacity = on ? '1' : '0';
+  spreadWidthDisplay.style.opacity = on ? '1' : '0';
+  coords.style.opacity = on ? '1' : '0';
   coords.style.display = on ? 'block' : 'none';
   coordToggle.textContent = `📍 coords: ${on ? 'on' : 'off'}`;
   if (!on) {
@@ -290,12 +303,20 @@ const FADE_MS      = 350;
 const POST_FADE_MS = 500;
 
 let typeTimer = null;
+let skipHandler = null; // click-to-skip for the text currently typing
+
+function setSkipHandler(fn) {
+  if (skipHandler) spread.removeEventListener('click', skipHandler);
+  skipHandler = fn;
+  if (fn) spread.addEventListener('click', fn, { once: true });
+}
 let pageOverlays = [];
 let currentPage = null;
 const pageHistory = [];
 
 function triggerOverlay(ov) {
   const img = document.createElement('img');
+  img.alt = '';
   img.className = `overlay ${ov.jitter || ''}`.trim();
   img.src = ov.src;
   stage.insertBefore(img, hotspots);
@@ -352,7 +373,7 @@ function typeAcrossSlots(els, lines, slotIdx, onDone) {
 
   function skipAll() {
     clearInterval(typeTimer);
-    if (!coordsOn) spread.removeEventListener('click', skipAll);
+    skipHandler = null;
     for (let s = slotIdx; s < els.length; s++) {
       if (lines[s]) els[s].textContent = lines[s];
     }
@@ -363,12 +384,12 @@ function typeAcrossSlots(els, lines, slotIdx, onDone) {
     el.textContent = text.slice(0, ++i);
     if (i >= text.length) {
       clearInterval(typeTimer);
-      if (!coordsOn) spread.removeEventListener('click', skipAll);
+      setSkipHandler(null);
       typeAcrossSlots(els, lines, slotIdx + 1, onDone);
     }
   }, 22);
 
-  if (!coordsOn) spread.addEventListener('click', skipAll, { once: true });
+  setSkipHandler(skipAll);
 }
 
 function typePolygonBubble(b, onDone) {
@@ -466,13 +487,13 @@ document.getElementById('btn-start').addEventListener('click', () => {
   localStorage.removeItem(SAVE_KEY);
   btnContinue.style.display = 'none';
   hideSplash();
-  if (musicOn) bgMusic.play();
+  if (musicOn) playMusic();
   renderPage('spread_01', false);
 });
 
 btnContinue.addEventListener('click', () => {
   hideSplash();
-  if (musicOn) bgMusic.play();
+  if (musicOn) playMusic();
   renderPage(localStorage.getItem(SAVE_KEY), false);
 });
 
@@ -491,6 +512,8 @@ function renderPage(pageId, pushHistory = true) {
     hotspots.innerHTML = '';
     stage.querySelectorAll('.wdyd-img, .overlay').forEach(el => el.remove());
     if (typeTimer) clearInterval(typeTimer);
+    setSkipHandler(null);
+    if (overlayShown) hideSmallScreenOverlay();
     showSplash();
     return;
   }
@@ -513,6 +536,7 @@ function renderPage(pageId, pushHistory = true) {
     hotspots.innerHTML = '';
     stage.querySelectorAll('.wdyd-img, .overlay').forEach(el => el.remove());
     if (typeTimer) clearInterval(typeTimer);
+    setSkipHandler(null);
 
     pageOverlays = page.overlays || [];
 
@@ -524,18 +548,18 @@ function renderPage(pageId, pushHistory = true) {
       }
     });
 
+    spread.onload = null;
+    const onLoaded = () => {
+      spread.onload = null;
+      stage.style.opacity = '1';
+      setTimeout(begin, FADE_MS + POST_FADE_MS);
+    };
     spread.src = page.image;
-    requestAnimationFrame(() => {
-      const onLoaded = () => {
-        stage.style.opacity = '1';
-        setTimeout(begin, FADE_MS + POST_FADE_MS);
-      };
-      if (spread.naturalWidth > 0) {
-        onLoaded();
-      } else {
-        spread.onload = () => { spread.onload = null; onLoaded(); };
-      }
-    });
+    if (spread.complete && spread.currentSrc.endsWith(page.image)) {
+      onLoaded();
+    } else {
+      spread.onload = onLoaded;
+    }
   };
 
   stage.style.opacity = '0';
@@ -571,7 +595,7 @@ function typeBubbles(bubbles, index, onDone) {
   function advance() {
     clearInterval(typeTimer);
     el.textContent = b.text;
-    if (!coordsOn) spread.removeEventListener('click', advance);
+    skipHandler = null;
     onBubbleDone();
   }
 
@@ -580,16 +604,17 @@ function typeBubbles(bubbles, index, onDone) {
     el.textContent += b.text[i++];
     if (i >= b.text.length) {
       clearInterval(typeTimer);
-      if (!coordsOn) spread.removeEventListener('click', advance);
+      setSkipHandler(null);
       onBubbleDone();
     }
   }, 22);
 
-  if (!coordsOn) spread.addEventListener('click', advance, { once: true });
+  setSkipHandler(advance);
 }
 
 function showWdyd(wdyd, onDone) {
   const img = document.createElement('img');
+  img.alt = '';
   img.className = 'wdyd-img';
   img.src = wdyd.src;
   Object.assign(img.style, { left: wdyd.left, top: wdyd.top, width: wdyd.width });
@@ -624,6 +649,7 @@ function showChoices(choices) {
         const srcB = choice.src.replace(/a\.png$/i, 'b.png');
         overlay = document.createElement('img');
         overlay.src = srcA;
+        overlay.alt = '';
         overlay.className = 'overlay choice-overlay';
         stage.insertBefore(overlay, hotspots);
 
