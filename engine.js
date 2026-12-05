@@ -297,7 +297,7 @@ spread.addEventListener('click', e => {
   navigator.clipboard.writeText(text);
 });
 
-setCoords(false);
+setCoords(true);
 
 const FADE_MS      = 350;
 const POST_FADE_MS = 500;
